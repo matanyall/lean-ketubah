@@ -11,7 +11,7 @@ jobs:
     name: Check proofs
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Installs the toolchain pinned in `lean-toolchain` and runs `lake build`,
       # which checks every proof and every `decide` example.
