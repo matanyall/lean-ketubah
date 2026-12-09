@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Check proofs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Installs the toolchain pinned in `lean-toolchain` and runs `lake build`,
+      # which checks every proof and every `decide` example.
+      - uses: leanprover/lean-action@v1
+        with:
+          use-mathlib-cache: false
+
+      - name: No sorry
+        run: |
+          if grep -rnE '\bsorry\b|\badmit\b' --include='*.lean' Ketubah Examples *.lean; then
+            echo "::error::found sorry/admit"; exit 1
+          fi
+
+      - name: Print the example ketubah
+        run: lake exe ketubah

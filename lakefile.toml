@@ -1,0 +1,22 @@
+name = "ketubah"
+version = "0.1.0"
+defaultTargets = ["Ketubah", "Tanaim", "Examples"]
+
+# The ketubah itself. `import Ketubah` gives you this and nothing else.
+[[lean_lib]]
+name = "Ketubah"
+
+# Optional module: the tanaim (engagement conditions).
+# Opt in with `import Ketubah.Tanaim`.
+[[lean_lib]]
+name = "Tanaim"
+roots = ["Ketubah.Tanaim"]
+
+[[lean_lib]]
+name = "Examples"
+roots = ["Examples.Wedding"]
+
+# `lake exe ketubah` prints the example ketubah.
+[[lean_exe]]
+name = "ketubah"
+root = "Main"
