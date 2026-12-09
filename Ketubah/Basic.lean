@@ -134,6 +134,46 @@ structure HebrewDate where
 def HebrewDate.sameDay (a b : HebrewDate) : Bool :=
   a.day == b.day && a.month == b.month && a.year == b.year
 
+/-- Leap years (with Adar I and Adar II) are years 3, 6, 8, 11, 14, 17 and 19 of the
+19-year cycle. -/
+def isLeapYear (year : Nat) : Bool := (7 * year + 1) % 19 < 7
+
+/-- A leap year has Adar I and Adar II; any other year has plain Adar. -/
+def HebrewDate.monthExists (d : HebrewDate) : Bool :=
+  match d.month with
+  | .adar            => !isLeapYear d.year
+  | .adarI | .adarII => isLeapYear d.year
+  | _                => true
+
+/-- Iyar, Tammuz, Elul, Tevet and (the second) Adar always have 29 days.
+(Cheshvan and Kislev vary by year; we allow the 30th.) -/
+def HebrewDate.dayExists (d : HebrewDate) : Bool :=
+  d.day < 30 ||
+  !(d.month == .iyar || d.month == .tammuz || d.month == .elul || d.month == .tevet ||
+    d.month == .adar || d.month == .adarII)
+
+/-- The date can appear on a calendar at all. -/
+def HebrewDate.wellFormed (d : HebrewDate) : Bool := d.monthExists && d.dayExists
+
+/-- The month after this one, for "the 30th of Nisan, which is Rosh Chodesh Iyar". -/
+def HebrewMonth.next (leap : Bool) : HebrewMonth → HebrewMonth
+  | .tishrei => .cheshvan | .cheshvan => .kislev | .kislev => .tevet
+  | .tevet => .shevat | .shevat => if leap then .adarI else .adar
+  | .adar => .nisan | .adarI => .adarII | .adarII => .nisan
+  | .nisan => .iyar | .iyar => .sivan | .sivan => .tammuz
+  | .tammuz => .av | .av => .elul | .elul => .tishrei
+
+/-- The 30th of a month is also the first day of Rosh Chodesh of the next. -/
+def HebrewDate.roshChodeshOf (d : HebrewDate) : Option HebrewMonth :=
+  if d.day = 30 then some (d.month.next (isLeapYear d.year)) else none
+
+/-- "10th", "21st", ... -/
+def ordinalSuffix (n : Nat) : String :=
+  toString n ++
+    if n % 100 / 10 = 1 then "th"
+    else match n % 10 with
+      | 1 => "st" | 2 => "nd" | 3 => "rd" | _ => "th"
+
 private def inRange (lo hi n : Nat) : Bool := Nat.ble lo n && Nat.ble n hi
 
 /-- Days with no weddings (diaspora calendar):

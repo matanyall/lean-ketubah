@@ -70,10 +70,12 @@ def numberWords (g : Gender) (n : Nat) : String :=
   | p :: ps => ps.foldl (fun acc s => acc ++ " ו" ++ s) p
 
 /-- "On the Nth day of the month": "בעשרה ימים לחדש", "בעשרים יום לחדש".
-Days two to ten take the plural *yamim*; from eleven on, the singular *yom*. -/
+Days two to ten take the plural *yamim*; from eleven on, the singular *yom*.
+The 30th is "ביום שלשים לחדש" (and is followed by "which is Rosh Chodesh ..."). -/
 def dayOfMonth : Nat → String
   | 1 => "באחד לחדש"
   | 2 => "בשני ימים לחדש"
+  | 30 => "ביום שלשים לחדש"
   | d => if d ≤ 10 then "ב" ++ numberWords .masc d ++ " ימים לחדש"
          else "ב" ++ numberWords .masc d ++ " יום לחדש"
 
@@ -96,6 +98,9 @@ def Weekday.aramaic : Weekday → String
 אלפים ושבע מאות ושמונים ושבע לבריאת העולם". -/
 def HebrewDate.aramaic (d : HebrewDate) : String :=
   d.weekday.aramaic ++ " " ++ Hebrew.dayOfMonth d.day ++ " " ++ d.month.hebrewName ++
+    (match d.roshChodeshOf with
+     | some m => " שהוא ראש חדש " ++ m.hebrewName
+     | none   => "") ++
     " שנת " ++ Hebrew.numberWords .fem d.year ++ " לבריאת העולם"
 
 /-- Her Hebrew name if given, else the English one. -/

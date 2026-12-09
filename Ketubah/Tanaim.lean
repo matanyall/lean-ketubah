@@ -78,6 +78,7 @@ theorem innocent_side_pays_nothing (t : Tanaim) :
 
 def isValid (c : Community) (t : Tanaim) : Bool :=
   t.groom.gender == Gender.male && t.bride.gender == Gender.female &&
+  t.date.wellFormed &&
   t.date.weekday != Weekday.shabbat &&   -- no kinyan on Shabbat
   t.kinyan &&
   witnessesOk c t.witnesses [t.groom, t.bride, t.groomSide, t.brideSide]

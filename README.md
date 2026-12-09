@@ -6,9 +6,12 @@ module for the tanaim (engagement conditions).
 ```
 Ketubah/Basic.lean      people, money, bride status, Hebrew dates, witnesses
 Ketubah/Hebrew.lean     numbers in words, the date formula, names in the Aramaic text
-Ketubah/Contract.lean   the ketubah: amounts, obligations, lien, payout, the text
+Ketubah/Contract.lean   the ketubah: amounts, obligations, lien, payout
+Ketubah/Nusach.lean     the text: legal clauses, and the Aramaic and English wording
 Ketubah/Tanaim.lean     OPTIONAL: the tanaim (import Ketubah.Tanaim to use it)
 Examples/Wedding.lean   a fictional couple, with tanaim, ketubah, and things that fail
+Examples/EdgeCases.lean widows, converts, leap years, Rosh Chodesh, bad witnesses, ...
+Templates/AlternateText.lean   copy this to write your own ketubah text
 ```
 
 `import Ketubah` gives you only the ketubah. Add `import Ketubah.Tanaim` for the tanaim.
@@ -26,6 +29,7 @@ Ketubah:
 - `Ketubah.dIrkesa_same_amount`: a replacement for a lost ketubah is worth the same.
 - `Ketubah.get_pays_at_least_maneh`: a divorce always pays at least 100 zuz.
 - `Ketubah.forfeiture_never_helps`: bad conduct can only lower what she collects.
+- `Nusach.every_clause_is_written`: whatever the text, every legal clause is in it.
 
 Tanaim:
 - `Tanaim.customaryKnas_le_dowry`: the customary penalty (half the dowry) is at most the dowry.
@@ -37,6 +41,20 @@ Tanaim:
 The example file checks a real-looking wedding by `decide`, shows that brothers as
 witnesses, the groom's father as a witness, Shabbat and Tisha B'Av all fail, and
 prints the full ketubah text in Aramaic and English.
+
+`Examples/EdgeCases.lean` checks the cases that come up in practice, each against
+the money *and* the text:
+- **the bride**: widow, divorcee, widow or divorcee "from erusin" (still 200), convert
+  before age three (200) and after (100);
+- **the money**: a zakuk worth 5 zuz, a generous groom's *tosefet*, no dowry at all,
+  death of either spouse, forfeiture;
+- **the calendar**: Adar I/II in a leap year, plain Adar where it doesn't exist,
+  30 Iyar (no such day), the 30th as "Rosh Chodesh of the next month", Yom Kippur,
+  Chol HaMoed, 10 Tevet, Shavuot, 17 Tammuz, and Tu B'Av (fine);
+- **witnesses**: the same man twice, the bride's father, the groom himself, a woman,
+  a non-Jew; and a ketubah with no kinyan;
+- **tanaim**: the bride's side backs out, an unusual knas, no plate broken, signed on
+  Shabbat, a wedding on another date, a smaller dowry, a different groom.
 
 There is no `sorry` anywhere. The theorems use only Lean's standard axioms
 (`propext`, `Quot.sound`, `Classical.choice`); several use none at all. CI checks
@@ -52,8 +70,8 @@ an English translation:
 > [Ketubah Text](https://www.chabad.org/library/article_cdo/aid/532557/jewish/Ketubah.htm),
 > Kehot Publication Society, via Chabad.org
 
-Read the two side by side: `Ketubah.renderAramaic` produces the Aramaic and
-`Ketubah.render` an English rendering, both in `Ketubah/Contract.lean`. You can tell
+Read the two side by side: `Nusach.ashkenazi` is the Aramaic and
+`Nusach.ashkenaziEnglish` an English rendering, both in `Ketubah/Nusach.lean`. You can tell
 this text by its fixed sums: a dowry of 100 *zekukim* of pure silver, matched by the
 groom with another 100, "a total of 200 zekukim", on top of the 200 zuz *ikar*.
 
@@ -72,6 +90,32 @@ Other texts you may meet, **not** modeled here:
   legal documents in the halachic sense.
 - The **halachic prenup** (e.g. the RCA / Beth Din of America agreement) is a separate
   document signed alongside the ketubah, not part of its text.
+
+## Writing your own text
+
+Many couples now want their own words: a modern English text, added vows, an
+egalitarian frame, a Lieberman clause. `Templates/AlternateText.lean` is a template
+for that. Copy it and fill in the `TODO`s.
+
+The project keeps the **deal** apart from the **words**. The deal (who, when, how much,
+the lien, the kinyan, the witnesses) is a `Ketubah`, and all the theorems are about
+it. The words are a `Nusach`: one paragraph of wording for each legal `Clause`
+(date, proposal, acceptance, dowry, lien, stringency, kinyan, witnesses), plus any
+`extras` you want.
+
+So you can say it any way you like, and add anything. You can't leave a legal clause
+out: a text with no wording for the lien doesn't compile.
+
+```
+error: Missing cases:
+Clause.lien
+```
+
+The template has two versions: the traditional text with a Lieberman-style clause
+added, and a fully rewritten modern English text with the couple's own vows.
+`lake exe ketubah alternate` prints the second. Whether your words still make a
+kosher ketubah is a question for your mesader kiddushin. Lean only checks that
+nothing was dropped.
 
 ## Install and run
 
@@ -93,6 +137,7 @@ lake build                  # check all proofs
 lake exe ketubah            # print the example ketubah, Aramaic then English
 lake exe ketubah aramaic    # Aramaic only
 lake exe ketubah english    # English only
+lake exe ketubah alternate  # the template's modern text
 ```
 
 On Windows: install elan (https://github.com/leanprover/elan), then run the two
@@ -108,8 +153,8 @@ Lean is downloaded.
 ## Simplifications
 
 Plenty. Weekdays are written by hand (we trust the sofer). Sefirah customs are not
-modeled. The Aramaic is unvocalized, and Rosh Chodesh dates ("which is Rosh Chodesh
-...") are not written out. The groom's extra *tosefet ketubah* in zuz is not part
+modeled. The Aramaic is unvocalized. Leap years and month lengths are checked, except
+Cheshvan and Kislev, whose length depends on the year; we allow their 30th. The groom's extra *tosefet ketubah* in zuz is not part
 of the Ashkenazi text; we print it only when it is non-zero. "Kosher witness" and "related" are inputs, not definitions. The value of a
 zakuk is a parameter. Forfeiture is one rule, not three chapters of Talmud.
 This is a joke with proofs, not a psak. Ask your rabbi.

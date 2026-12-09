@@ -21,7 +21,7 @@ jobs:
 
       - name: No sorry
         run: |
-          if grep -rnE '\bsorry\b|\badmit\b' --include='*.lean' Ketubah Examples *.lean; then
+          if grep -rnE '\bsorry\b|\badmit\b' --include='*.lean' Ketubah Examples Templates *.lean; then
             echo "::error::found sorry/admit"; exit 1
           fi
 
