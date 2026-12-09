@@ -31,6 +31,10 @@ structure Person where
   fatherName : String
   gender : Gender
   isJewish : Bool := true
+  /-- The Hebrew name, as written in the Aramaic text (e.g. "יוסף"). -/
+  hebrewName : String := ""
+  /-- The father's Hebrew name (e.g. "דוד"). -/
+  hebrewFatherName : String := ""
   deriving Repr
 
 /-- Same person = same id. (We never compare names: two Moshe ben Avrahams are a

@@ -5,6 +5,7 @@ module for the tanaim (engagement conditions).
 
 ```
 Ketubah/Basic.lean      people, money, bride status, Hebrew dates, witnesses
+Ketubah/Hebrew.lean     numbers in words, the date formula, names in the Aramaic text
 Ketubah/Contract.lean   the ketubah: amounts, obligations, lien, payout, the text
 Ketubah/Tanaim.lean     OPTIONAL: the tanaim (import Ketubah.Tanaim to use it)
 Examples/Wedding.lean   a fictional couple, with tanaim, ketubah, and things that fail
@@ -35,11 +36,42 @@ Tanaim:
 
 The example file checks a real-looking wedding by `decide`, shows that brothers as
 witnesses, the groom's father as a witness, Shabbat and Tisha B'Av all fail, and
-prints the full ketubah text.
+prints the full ketubah text in Aramaic and English.
 
 There is no `sorry` anywhere. The theorems use only Lean's standard axioms
 (`propext`, `Quot.sound`, `Classical.choice`); several use none at all. CI checks
 every proof on each push.
+
+## Which ketubah text
+
+There is no single ketubah text. This project follows the **standard Ashkenazi
+(Orthodox) text**, the one most Orthodox ketubot in the US and Israel are written
+from. Our reference copy is the Kehot text on Chabad.org, which gives the Aramaic with
+an English translation:
+
+> [Ketubah Text](https://www.chabad.org/library/article_cdo/aid/532557/jewish/Ketubah.htm),
+> Kehot Publication Society, via Chabad.org
+
+Read the two side by side: `Ketubah.renderAramaic` produces the Aramaic and
+`Ketubah.render` an English rendering, both in `Ketubah/Contract.lean`. You can tell
+this text by its fixed sums: a dowry of 100 *zekukim* of pure silver, matched by the
+groom with another 100, "a total of 200 zekukim", on top of the 200 zuz *ikar*.
+
+Where our output depends on the bride's status (widow, divorcee, convert), it uses the
+usual substitutions: *armalta* / *metarakhta* / *giyorta* in place of *betulta*, a
+*maneh* (100 zuz) in place of 200, and "by rabbinic law" in place of "by Torah law".
+Real communities differ in these details; check with your mesader kiddushin.
+
+Other texts you may meet, **not** modeled here:
+- **Sephardi / Edot HaMizrach** texts: different structure, amounts in real currency,
+  often extra clauses (e.g. not taking a second wife). Each community (Moroccan,
+  Syrian, Yemenite, ...) has its own nusach.
+- **Conservative / Masorti**: the Ashkenazi text plus the *Lieberman clause*, in which
+  both sides agree to go to a beit din if the marriage ends.
+- **Reform, egalitarian and humanist** texts: rewritten from scratch; usually not
+  legal documents in the halachic sense.
+- The **halachic prenup** (e.g. the RCA / Beth Din of America agreement) is a separate
+  document signed alongside the ketubah, not part of its text.
 
 ## Install and run
 
@@ -57,8 +89,10 @@ and prints the example ketubah.
 Already have Lean? Then:
 
 ```
-lake build          # check all proofs
-lake exe ketubah    # print the example ketubah
+lake build                  # check all proofs
+lake exe ketubah            # print the example ketubah, Aramaic then English
+lake exe ketubah aramaic    # Aramaic only
+lake exe ketubah english    # English only
 ```
 
 On Windows: install elan (https://github.com/leanprover/elan), then run the two
@@ -74,7 +108,9 @@ Lean is downloaded.
 ## Simplifications
 
 Plenty. Weekdays are written by hand (we trust the sofer). Sefirah customs are not
-modeled. "Kosher witness" and "related" are inputs, not definitions. The value of a
+modeled. The Aramaic is unvocalized, and Rosh Chodesh dates ("which is Rosh Chodesh
+...") are not written out. The groom's extra *tosefet ketubah* in zuz is not part
+of the Ashkenazi text; we print it only when it is non-zero. "Kosher witness" and "related" are inputs, not definitions. The value of a
 zakuk is a parameter. Forfeiture is one rule, not three chapters of Talmud.
 This is a joke with proofs, not a psak. Ask your rabbi.
 

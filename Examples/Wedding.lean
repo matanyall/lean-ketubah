@@ -12,13 +12,41 @@ open Halacha
 
 namespace Example
 
-def yosef   : Person := { id := 1, name := "Yosef",   fatherName := "David",   gender := .male }
-def rivka   : Person := { id := 2, name := "Rivka",   fatherName := "Shmuel",  gender := .female }
-def david   : Person := { id := 3, name := "David",   fatherName := "Aharon",  gender := .male }
-def shmuel  : Person := { id := 4, name := "Shmuel",  fatherName := "Eliezer", gender := .male }
-def reuven  : Person := { id := 5, name := "Reuven",  fatherName := "Yaakov",  gender := .male }
-def shimon  : Person := { id := 6, name := "Shimon",  fatherName := "Yaakov",  gender := .male }
-def natan   : Person := { id := 7, name := "Natan",   fatherName := "Baruch",  gender := .male }
+def yosef : Person where
+  id := 1; gender := .male
+  name := "Yosef"; fatherName := "David"
+  hebrewName := "יוסף"; hebrewFatherName := "דוד"
+
+def rivka : Person where
+  id := 2; gender := .female
+  name := "Rivka"; fatherName := "Shmuel"
+  hebrewName := "רבקה"; hebrewFatherName := "שמואל"
+
+def david : Person where
+  id := 3; gender := .male
+  name := "David"; fatherName := "Aharon"
+  hebrewName := "דוד"; hebrewFatherName := "אהרן"
+
+def shmuel : Person where
+  id := 4; gender := .male
+  name := "Shmuel"; fatherName := "Eliezer"
+  hebrewName := "שמואל"; hebrewFatherName := "אליעזר"
+
+def reuven : Person where
+  id := 5; gender := .male
+  name := "Reuven"; fatherName := "Yaakov"
+  hebrewName := "ראובן"; hebrewFatherName := "יעקב"
+
+def shimon : Person where
+  id := 6; gender := .male
+  name := "Shimon"; fatherName := "Yaakov"
+  hebrewName := "שמעון"; hebrewFatherName := "יעקב"
+
+def natan : Person where
+  id := 7; gender := .male
+  name := "Natan"; fatherName := "Baruch"
+  hebrewName := "נתן"; hebrewFatherName := "ברוך"
+
 
 /-- Who is related to whom, by id. -/
 def kinship : List (Nat × Nat) :=
@@ -61,7 +89,9 @@ example : ourTanaim.knasOwedBy (some .groomSide) .brideSide = 0 := by decide
 
 def ourKetubah : Ketubah :=
   { ourTanaim.toKetubah weddingDate .betulah (reuven, natan) with
-    river := some "Hackensack" }
+    river := some "Hackensack"
+    cityHebrew := "טינעק"
+    riverHebrew := some "האקענסאק" }
 
 example : ourKetubah.isValid shul = true := by decide
 example : ourTanaim.fulfilledBy ourKetubah = true := by decide
@@ -94,8 +124,18 @@ example : onTishaBAv.isValid shul = false := by decide
 -- Lost it? Write a ketubah d'irkesa. Same money.
 example : ourKetubah.dIrkesa.total 1 = ourKetubah.total 1 := rfl
 
+/-! ## The text
+
+Numbers are written in words, with the right gender: years are feminine. -/
+
+example : Hebrew.numberWords .fem 5787 = "חמשת אלפים ושבע מאות ושמונים ושבע" := by decide
+example : Hebrew.numberWords .masc 200 = "מאתים" := by decide
+example : Hebrew.dayOfMonth 10 = "בעשרה ימים לחדש" := by decide
+example : Hebrew.dayOfMonth 16 = "בששה עשר יום לחדש" := by decide
+
 /-! ## Print it -/
 
-#eval IO.println (ourKetubah.render 1)
+#eval IO.println ourKetubah.renderAramaic
+#eval IO.println ourKetubah.render
 
 end Example

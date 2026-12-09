@@ -1,4 +1,4 @@
-import Ketubah.Basic
+import Ketubah.Hebrew
 
 /-!
 # Ketubah.Contract
@@ -65,6 +65,10 @@ structure Ketubah where
   city : String
   /-- Many ketubot name the river the city sits on, to identify the place. -/
   river : Option String := none
+  /-- The city as written in the Aramaic text (e.g. "טינעק"). Defaults to `city`. -/
+  cityHebrew : String := ""
+  /-- The river as written in the Aramaic text. -/
+  riverHebrew : Option String := none
   groom : Person
   bride : Person
   brideStatus : BrideStatus
@@ -204,12 +208,24 @@ theorem forfeiture_never_helps (rate : Nat) (k : Ketubah) (e : EndOfMarriage) (c
     | exact Nat.le_refl _
     | exact dowryReturn_le_total rate k
 
-/-! ## The text -/
+/-! ## The text
+
+Both renderings follow the standard Ashkenazi text (see the README for the source).
+The text states the dowry total in zekukim only; the ikar is stated separately, and
+the combined value in zuz (`Ketubah.total`) is ours, not the document's. -/
 
 private def amountWords (n : Nat) : String := toString n
 
+/-- The ikar clause. A betulah's 200 is "the bride-price of your maidenhood", due
+"by Torah law" (*mid'oraita*); everyone else's is due by rabbinic law. -/
+private def ikarClauseEn (k : Ketubah) : String :=
+  match k.brideStatus with
+  | .betulah => "the bride-price of your maidenhood, " ++ amountWords k.ikar ++
+      " silver zuz, which is due to you by Torah law"
+  | _ => amountWords k.ikar ++ " silver zuz, which is due to you by rabbinic law"
+
 /-- Render the ketubah in English, following the traditional Aramaic text. -/
-def render (rate : Nat) (k : Ketubah) : String :=
+def render (k : Ketubah) : String :=
   let g := k.groom.fullName
   let b := k.bride.fullName
   let t := k.brideStatus.title
@@ -225,7 +241,7 @@ def render (rate : Nat) (k : Ketubah) : String :=
     "the groom " ++ g ++ " said to this " ++ t ++ ", " ++ b ++ ": \"Be my wife according " ++
       "to the law of Moses and Israel. I will work for you, honor, feed and support you, " ++
       "as Jewish husbands do, who work for, honor, feed and support their wives faithfully. " ++
-      "I give you " ++ amountWords k.ikar ++ " silver zuz, which is due to you, and your food, " ++
+      "I give you " ++ ikarClauseEn k ++ ", and your food, " ++
       "clothing and needs, and I will live with you as husband and wife, " ++
       "as is the way of the world.\"",
     "And " ++ b ++ ", this " ++ t ++ ", agreed and became his wife.",
@@ -233,10 +249,10 @@ def render (rate : Nat) (k : Ketubah) : String :=
       "household items and bedding, the groom accepted as " ++ amountWords k.nedunya ++
       " silver zekukim, and the groom chose to add from his own another " ++
       amountWords k.tosefetNedunya ++ " silver zekukim, " ++
-      (if k.tosefetKetubah = 0 then "" else
-        "and a further " ++ amountWords k.tosefetKetubah ++ " zuz, ") ++
-      "for a total of " ++ amountWords (k.total rate) ++ " zuz at " ++ toString rate ++
-      " zuz per zakuk.",
+      "for a total of " ++ amountWords (k.nedunya + k.tosefetNedunya) ++
+      " zekukim of pure silver" ++
+      (if k.tosefetKetubah = 0 then "." else
+        ", and a further " ++ amountWords k.tosefetKetubah ++ " zuz."),
     "And thus said the groom: \"The responsibility for this ketubah, this dowry and this " ++
       "addition, I take on myself and my heirs after me, to be paid from all my best property " ++
       "under the heavens, which I have now or will acquire: land and movables alike. " ++
@@ -250,6 +266,54 @@ def render (rate : Nat) (k : Ketubah) : String :=
       ", on everything written above, with an object fit for acquiring. " ++
       "And everything is valid and confirmed.",
     "Witness: " ++ k.witnesses.1.fullName ++ "\nWitness: " ++ k.witnesses.2.fullName
+  ]
+
+/-- Render the ketubah in the original Aramaic (standard Ashkenazi text, unvocalized).
+Names come from `hebrewName` / `hebrewFatherName`, the place from `cityHebrew` /
+`riverHebrew`; each falls back to the English if not given. -/
+def renderAramaic (k : Ketubah) : String :=
+  let g := k.groom.hebName
+  let gFull := k.groom.aramaicName
+  let b := k.bride.hebName
+  let bFull := k.bride.aramaicName
+  let t := k.brideStatus.aramaicTitle
+  let num := Hebrew.numberWords .masc
+  let city := if k.cityHebrew = "" then k.city else k.cityHebrew
+  let place := match k.riverHebrew with
+    | some r => city ++ " דיתבא על נהר " ++ r
+    | none   => city
+  let ikar := match k.brideStatus with
+    | .betulah => "מהר בתוליכי כסף זוזי מאתן דחזי ליכי מדאורייתא"
+    | _ => "כסף זוזי " ++ (if k.ikar = 200 then "מאתן" else "מאה") ++ " דחזי ליכי מדרבנן"
+  let header := if k.isReplacement then "כתובה דאירכסא" else "כתובה"
+  String.intercalate "\n\n" [
+    header,
+    k.date.aramaic ++ " למנין שאנו מונין כאן ב" ++ place ++
+      " איך " ++ gFull ++ " חתנא אמר לה להדא " ++ t ++ " " ++ bFull ++
+      " הוי לי לאנתו כדת משה וישראל ואנא אפלח ואוקיר ואיזון ואפרנס יתיכי ליכי" ++
+      " כהלכות גוברין יהודאין דפלחין ומוקרין וזנין ומפרנסין לנשיהון בקושטא" ++
+      " ויהיבנא ליכי " ++ ikar ++
+      " ומזוניכי וכסותיכי וסיפוקיכי ומיעל לותיכי כאורח כל ארעא" ++
+      " וצביאת מרת " ++ b ++ " " ++ t ++ " דא והות ליה לאנתו",
+    "ודין נדוניא דהנעלת ליה מבי אבוה בין בכסף בין בזהב בין בתכשיטין במאני דלבושא" ++
+      " בשמושי דירה ובשמושא דערסא הכל קבל עליו " ++ g ++ " חתן דנן ב" ++ num k.nedunya ++
+      " זקוקים כסף צרוף וצבי " ++ g ++ " חתן דנן והוסיף לה מן דיליה עוד " ++
+      num k.tosefetNedunya ++ " זקוקים כסף צרוף אחרים כנגדן סך הכל " ++
+      num (k.nedunya + k.tosefetNedunya) ++ " זקוקים כסף צרוף" ++
+      (if k.tosefetKetubah = 0 then "" else
+        " ועוד הוסיף לה " ++ num k.tosefetKetubah ++ " זוזי כסף"),
+    "וכך אמר " ++ g ++ " חתן דנן אחריות שטר כתובתא דא נדוניא דין ותוספתא דא" ++
+      " קבלית עלי ועל ירתי בתראי להתפרע מכל שפר ארג נכסין וקנינין דאית לי תחות כל שמיא" ++
+      " דקנאי ודעתיד אנא למקנא נכסין דאית להון אחריות ודלית להון אחריות כלהון יהון" ++
+      " אחראין וערבאין לפרוע מנהון שטר כתובתא דא נדוניא דין ותוספתא דא מנאי" ++
+      " ואפילו מן גלימא דעל כתפאי בחיי ובתר חיי מן יומא דנן ולעלם",
+    "ואחריות וחומר שטר כתובתא דא נדוניא דין ותוספתא דא קבל עליו " ++ g ++ " חתן דנן" ++
+      " כחומר כל שטרי כתובות ותוספתות דנהגין בבנת ישראל העשויין כתיקון חכמינו זכרונם" ++
+      " לברכה דלא כאסמכתא ודלא כטופסי דשטרי",
+    "וקנינא מן " ++ gFull ++ " חתן דנן למרת " ++ bFull ++ " " ++ t ++ " דא" ++
+      " על כל מה דכתוב ומפורש לעיל במנא דכשר למקנא ביה",
+    "והכל שריר וקים",
+    k.witnesses.1.hebrewSignature ++ " עד\n" ++ k.witnesses.2.hebrewSignature ++ " עד"
   ]
 
 end Ketubah
