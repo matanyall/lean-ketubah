@@ -122,7 +122,7 @@ nothing was dropped.
 On macOS or Linux:
 
 ```
-git clone https://github.com/SoferAi/lean-ketubah.git
+git clone https://github.com/matanyall/lean-ketubah.git
 cd lean-ketubah
 ./run.sh
 ```
